@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+*.db
+.pytest_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+next-env.d.ts
+tsconfig.tsbuildinfo
+package-lock.json
+
+# Env files (never commit real secrets)
+.env
+.env.local
+.env.*.local
+
+# App runtime artifacts
+backend/screenshots/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
