@@ -8,6 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from enum import Enum
 
+from sqlalchemy import DateTime
 from sqlmodel import Field, SQLModel, Column, JSON
 
 
@@ -17,6 +18,17 @@ def _now() -> datetime:
 
 def _uuid() -> str:
     return f"run_{uuid.uuid4().hex[:12]}"
+
+
+def _tz_aware_datetime_column(nullable: bool = False):
+    """A DateTime column explicitly marked timezone=True.
+
+    Without this, Postgres creates plain TIMESTAMP (no timezone) columns,
+    which reject the timezone-aware `datetime.now(timezone.utc)` values
+    this app uses everywhere - it works fine on SQLite (used locally),
+    which doesn't enforce the distinction, but fails on real Postgres
+    with 'can't subtract offset-naive and offset-aware datetimes'."""
+    return Column(DateTime(timezone=True), nullable=nullable)
 
 
 class RunStatus(str, Enum):
@@ -43,9 +55,9 @@ class ResearchRun(SQLModel, table=True):
     question: str
     status: RunStatus = Field(default=RunStatus.pending)
     source_limit: int = Field(default=5)
-    created_at: datetime = Field(default_factory=_now)
-    started_at: datetime | None = None
-    completed_at: datetime | None = None
+    created_at: datetime = Field(default_factory=_now, sa_column=_tz_aware_datetime_column())
+    started_at: datetime | None = Field(default=None, sa_column=_tz_aware_datetime_column(nullable=True))
+    completed_at: datetime | None = Field(default=None, sa_column=_tz_aware_datetime_column(nullable=True))
     error_message: str | None = None
     # Final report stored as JSON (matches FinalReport schema)
     final_report: dict | None = Field(default=None, sa_column=Column(JSON))
@@ -60,7 +72,7 @@ class ResearchPlan(SQLModel, table=True):
     search_queries: list[str] = Field(default_factory=list, sa_column=Column(JSON))
     comparison_categories: list[str] = Field(default_factory=list, sa_column=Column(JSON))
     report_sections: list[str] = Field(default_factory=list, sa_column=Column(JSON))
-    created_at: datetime = Field(default_factory=_now)
+    created_at: datetime = Field(default_factory=_now, sa_column=_tz_aware_datetime_column())
 
 
 class Source(SQLModel, table=True):
@@ -80,7 +92,7 @@ class Source(SQLModel, table=True):
     relevance_score: float | None = None
     screenshot_path: str | None = None
     error_message: str | None = None
-    created_at: datetime = Field(default_factory=_now)
+    created_at: datetime = Field(default_factory=_now, sa_column=_tz_aware_datetime_column())
 
 
 class ResearchEvent(SQLModel, table=True):
@@ -91,4 +103,4 @@ class ResearchEvent(SQLModel, table=True):
     event_type: str
     message: str
     event_metadata: dict | None = Field(default=None, sa_column=Column(JSON))
-    created_at: datetime = Field(default_factory=_now)
+    created_at: datetime = Field(default_factory=_now, sa_column=_tz_aware_datetime_column())
