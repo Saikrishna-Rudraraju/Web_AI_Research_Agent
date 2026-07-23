@@ -13,7 +13,7 @@ export default function HomePage() {
       </h1>
       <p className="text-[var(--ink-soft)] mb-10 leading-relaxed">
         This agent turns your question into a search plan, browses real webpages,
-        extracts what matters, and writes a cited report — showing every step
+        extracts what matters, and writes a cited report showing every step
         along the way.
       </p>
       <ResearchForm />
